@@ -2,6 +2,7 @@ package az.example.ticket_management_api.dto;
 
 
 import az.example.ticket_management_api.enums.TicketStatus;
+import jakarta.validation.constraints.NotNull;
 
 /*Sual yarana bilerki bizde artiq UpdateTicketRequest varsa biz neye gore elave
 * ChangeStatusRequest yaradiriq?
@@ -15,7 +16,12 @@ import az.example.ticket_management_api.enums.TicketStatus;
 * bizim hemin bu biznes mentiqimizi ayrica qeyd etmeliyik ki qarishmasin.
 * */
 public record ChangeStatusRequest
-        (TicketStatus status)
+        (/*Biz burda istifachenin status gonderib gondermediyiyini
+        yoxlayiriq. Amma statusun kechdinin duzgun olub olmadigini
+        burda yoxlamiriq. Chunki biznes qaydasidir entityde yoxlanilir.*/
+
+                @NotNull(message = "Status is required")
+                TicketStatus status)
 
 {
 }

@@ -11,6 +11,7 @@ import az.example.ticket_management_api.enums.TicketStatus;
 import az.example.ticket_management_api.service.TicketService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.net.URI;
 import java.util.List;
@@ -70,7 +71,15 @@ public class TicketController {
 
     @PostMapping
     public ResponseEntity<TicketResponse> createTicket(
-            @RequestBody CreateTicketRequest request
+            /*@RequestBody vasitesi ile JSON melumatlarini java
+            * obyektine cheviririk
+            *
+            * @Valid vasitesile yarana obyetkin daxilinde yazdigimiz
+            * validation qaydalarini yoxlayiriq.
+            *
+            * Eger validation ugursuz olarsa Controller
+            * metodunun daxilinde kod icra olunmur.*/
+            @Valid @RequestBody CreateTicketRequest request
             )
     /*Biz CreateTicketRequest daxilinde olan meulumatlari
     * goturub TicketService daxilinde createTicket metoduna otururuk
@@ -115,7 +124,7 @@ public class TicketController {
 
     public TicketResponse updateTicket(
             @PathVariable long id,
-            @RequestBody UpdateTicketRequest request
+            @Valid @RequestBody UpdateTicketRequest request
             )
     {
         /*URL den gelen IDni ve request body daxilinde
@@ -143,7 +152,7 @@ public class TicketController {
     public TicketResponse changeTicketStatus
             (
                     @PathVariable long id,
-                    @RequestBody ChangeStatusRequest request
+                    @Valid @RequestBody ChangeStatusRequest request
                     )
     {
         /*
