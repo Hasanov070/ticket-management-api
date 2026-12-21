@@ -165,8 +165,41 @@ public class TicketController {
                 request.status());
     }
 
+        /*Biz evvel ticket yaratmaq, melumatlarini yenilemek, ve statusunu
+        * deyishdirmek uchun metodlar yazmishdiq.
+        * Indi ise movcud ticketleri silmek uchun DELETE metodundan istifade edececik.
+        * Sual yarana bilerki neye gore biz @RequestBody istifade etmedik.
+        * Buna sebeb biz bileti IDsine gore sileceyik bunun uchunde bize
+        * biletin bodysi lazim deil.*/
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTicket(@PathVariable long id){
+        /*Contoller biletin var olub olmadigini yoxlamir, bu ishi service gorecek,
+        * eger ticketin yoxdursa Service ozu TicketNotFoundException atacaq.*/
 
+        ticketService.deleteTicket(id);
+
+        /*Ticket ugurla silindikden sonra istifadechiye geri qaytarcigimiz
+        * melumat olmadigindan bizimde successfull oldugu bilmek uchun
+        * 204 No Content qaytaririq.
+        * noContent() status kodunu 204 olaraq teyin eliyir, build ise body olmadan
+        * HTTP cavabini tamamlayir.*/
+
+        return ResponseEntity.noContent().build();
+    }
+
+    /*Bu hissede neye gore ResponseEntity<Void> yazdiq onu oyrenceyik
+    *
+    * | Return type | Mənası |
+| `TicketResponse` | Bir ticket qaytarır |
+| `List<TicketResponse>` | Ticket siyahısı qaytarır |
+| `ResponseEntity<TicketResponse>` | HTTP status, header və ticket qaytara bilir |
+| `ResponseEntity<Void>` | HTTP cavabı qaytarır, body üçün məlumat nəzərdə tutulmur |*/
+
+    /*Bes yaxshi Void ile void arasindaki ferq nedir?
+    * void hech bir deyer qaytarmadigini bildirir
+    *
+    * Void ise java Classidir.*/
 
 }
 
