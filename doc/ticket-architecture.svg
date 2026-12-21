@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 840" width="1080" height="840" font-family="Arial,sans-serif"><rect width="1080" height="840" fill="#f4f7fb"/>
+<text x="40" y="50" font-size="34" fill="#142942" font-weight="700">Ticket Management API</text>
+<text x="40" y="84" font-size="18" fill="#172e49" font-weight="400">Spring Boot   /   Java 21                                         Sorğu aşağı gedir, cavab yuxarı qayıdır.</text>
+<rect x="40" y="115" width="505" height="94" rx="13" fill="white" stroke="#205398" stroke-width="2"/>
+<text x="58" y="151" font-size="22" fill="#205398" font-weight="700">01   Postman</text>
+<text x="58" y="184" font-size="18" fill="#172e49" font-weight="400">POST /tickets   ·   JSON</text>
+<rect x="605" y="115" width="435" height="94" rx="13" fill="white" stroke="#087367" stroke-width="2"/>
+<text x="623" y="151" font-size="22" fill="#087367" font-weight="700">HTTP cavabı</text>
+<text x="623" y="184" font-size="18" fill="#172e49" font-weight="400">201 Created + Location + TicketResponse</text>
+<text x="74" y="242" font-size="32" fill="#172e49" font-weight="400">↓</text>
+<text x="112" y="238" font-size="16" fill="#172e49" font-weight="400">HTTP</text>
+<text x="557" y="169" font-size="26" fill="#172e49" font-weight="400">—</text>
+<rect x="40" y="254" width="505" height="94" rx="13" fill="white" stroke="#205398" stroke-width="2"/>
+<text x="58" y="290" font-size="22" fill="#205398" font-weight="700">02   TicketController</text>
+<text x="58" y="323" font-size="18" fill="#172e49" font-weight="400">@RestController   ·   @RequestBody + @Valid</text>
+<rect x="605" y="254" width="435" height="94" rx="13" fill="white" stroke="#087367" stroke-width="2"/>
+<text x="623" y="290" font-size="22" fill="#087367" font-weight="700">Request DTO</text>
+<text x="623" y="323" font-size="18" fill="#172e49" font-weight="400">CreateTicketRequest  ·  Jackson + validation</text>
+<text x="74" y="381" font-size="32" fill="#172e49" font-weight="400">↓</text>
+<text x="112" y="377" font-size="16" fill="#172e49" font-weight="400">constructor injection</text>
+<text x="557" y="308" font-size="26" fill="#172e49" font-weight="400">—</text>
+<rect x="40" y="393" width="505" height="94" rx="13" fill="white" stroke="#205398" stroke-width="2"/>
+<text x="58" y="429" font-size="22" fill="#205398" font-weight="700">03   TicketService</text>
+<text x="58" y="462" font-size="18" fill="#172e49" font-weight="400">@Service   ·   əməliyyatı idarə edir</text>
+<rect x="605" y="393" width="435" height="94" rx="13" fill="white" stroke="#087367" stroke-width="2"/>
+<text x="623" y="429" font-size="22" fill="#087367" font-weight="700">Ticket  +  TicketMapper</text>
+<text x="623" y="462" font-size="18" fill="#172e49" font-weight="400">Biznes qaydaları  ·  Ticket → TicketResponse</text>
+<text x="74" y="520" font-size="32" fill="#172e49" font-weight="400">↓</text>
+<text x="112" y="516" font-size="16" fill="#172e49" font-weight="400">constructor injection</text>
+<text x="557" y="447" font-size="26" fill="#172e49" font-weight="400">—</text>
+<rect x="40" y="532" width="505" height="94" rx="13" fill="white" stroke="#205398" stroke-width="2"/>
+<text x="58" y="568" font-size="22" fill="#205398" font-weight="700">04   TicketRepository</text>
+<text x="58" y="601" font-size="18" fill="#172e49" font-weight="400">Interface   ·   nextId, save, findById, findAll, deleteById</text>
+<rect x="605" y="532" width="435" height="94" rx="13" fill="white" stroke="#aa4525" stroke-width="2"/>
+<text x="623" y="568" font-size="22" fill="#aa4525" font-weight="700">GlobalExceptionHandler</text>
+<text x="623" y="601" font-size="18" fill="#172e49" font-weight="400">@RestControllerAdvice  ·  ProblemDetail</text>
+<text x="74" y="659" font-size="32" fill="#172e49" font-weight="400">↑</text>
+<text x="112" y="655" font-size="16" fill="#172e49" font-weight="400">implements</text>
+<rect x="40" y="671" width="505" height="94" rx="13" fill="white" stroke="#205398" stroke-width="2"/>
+<text x="58" y="707" font-size="22" fill="#205398" font-weight="700">05   InMemoryTicketRepository</text>
+<text x="58" y="740" font-size="18" fill="#172e49" font-weight="400">@Repository   ·   implements TicketRepository</text>
+<rect x="605" y="671" width="435" height="94" rx="13" fill="white" stroke="#087367" stroke-width="2"/>
+<text x="623" y="707" font-size="22" fill="#087367" font-weight="700">Yaddaş</text>
+<text x="623" y="740" font-size="18" fill="#172e49" font-weight="400">LinkedHashMap  ·  restart zamanı boşalır</text>
+<text x="557" y="725" font-size="26" fill="#172e49" font-weight="400">—</text>
+<text x="40" y="810" font-size="19" fill="#97381c" font-weight="400">Xəta baş verəndə Spring MVC uyğun handler-i çağırır. Repository HTTP statusu seçmir.</text>
+</svg>
