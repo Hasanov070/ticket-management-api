@@ -1,6 +1,7 @@
 package az.example.ticket_management_api.controller;
 
 
+import az.example.ticket_management_api.dto.ChangeStatusRequest;
 import az.example.ticket_management_api.dto.CreateTicketRequest;
 import az.example.ticket_management_api.dto.TicketResponse;
 import az.example.ticket_management_api.dto.UpdateTicketRequest;
@@ -127,6 +128,43 @@ public class TicketController {
         );
 
     }
+
+    /*Biz bundan once PUT vasitesi ile biletin valuelarini
+    * update ede bilirdik ama indi bize yanliz biletin
+    * statsunu deyishmek qalirsa biz bunu PATCH istifade ederek
+    * ede bilerik. PATCH in esas main ideyasi mueyyen hisseni deyishmek uchundur.
+    *
+    * Meselen: /tickets/5/status geldikde IDsi 5 olan
+    * biletin sadece statusunu deyishirik.
+    *
+    * */
+
+    @PatchMapping("/{id}/status")
+    public TicketResponse changeTicketStatus
+            (
+                    @PathVariable long id,
+                    @RequestBody ChangeStatusRequest request
+                    )
+    {
+        /*
+        * @PathVariable vasitesi ile hansi ticketin
+        * statusunu deyisheceyimizi mueyyen ediirk
+        *
+        * @RequestBody vasitesi ile istifadechinin
+        * gonderdiyi yeni statusu qebul edirik
+        *
+        *
+        * Bes yaxshi eger bizim business qaydamiz varsa
+        * onu burda neye gore yazmiriq sebeb bundan
+        * ibaretdirki onsuzda bu hemin qayda Ticketin
+        * ichinde yazilib. Controllerin esas vezifesi
+        * HTTP sorgusunu qebul edib Service qatina oturmekdir.*/
+
+
+        return ticketService.changeTicketStatus(id,
+                request.status());
+    }
+
 
 
 
