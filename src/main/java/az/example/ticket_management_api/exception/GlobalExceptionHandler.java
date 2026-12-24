@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /*Sual yarana bilerki, biz neye gore ayrica GlobalExceptionHandler classi yaradiriq.
 *
@@ -253,6 +254,42 @@ public class GlobalExceptionHandler{
     * exception.getMessage()
     *
     * Amma burda ise xeta mesajini ozumuz yaziriq.*/
+
+    /*Sual yanara bilerki bir artiq sehv enum deyerleri
+    * uchun exceptionhandler yazmishiqsa neye gore yenidne buna ehtiyacyimiz var
+    *
+    * evvelki exception handles JSON body daxiliinde gelen melumatlarla elaqeli idi
+    *
+    * Ama indi melumat bize URL vasitesi ile gelir
+    *
+    * Meselen bizim getTicketById metodumuz Long tipinde ID qebul edir.
+    * Eger istifadechi /tickets/abc gondererse Spring abc deyerini long
+    * tipine chevire bilmeyecek
+    *
+    * Eyni problem /tickets&priority=URGENT sorgusunda da bash vere biler*/
+
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException exception){
+
+        /*Sual yarana bilerki getName() ne edir?
+        * Bu metod bize userin sehv deyer gonderdiyi paramentrin adini qaytarir
+        * meselen id, priority, ve ya status*/
+
+        String field = exception.getName();
+
+        //400 Bad request statusu ile obyekt yaradiriq
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+
+        //Xetanin bashligini teyin edirik
+        problem.setTitle("Invalid Request Parameter");
+
+        //Istifadechiye hansi parametrde sehv etdiyini bildiririk
+        problem.setDetail("Invalid value for parameter '" + field + "'");
+
+        return problem;
+
+    }
 
 
 
