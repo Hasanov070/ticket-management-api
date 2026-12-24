@@ -12,6 +12,10 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
 
 /*Sual yarana bilerki, biz neye gore ayrica GlobalExceptionHandler classi yaradiriq.
 *
@@ -290,6 +294,126 @@ public class GlobalExceptionHandler{
         return problem;
 
     }
+
+    /*Gözlənilməz xəta → 500, stack trace client-ə getməsin.
+    *
+    * Indiyene qeder basha vere bilecek butun exception snerilerini biz onceden texmin
+    * edib yazmishdiq
+    *
+    * amma biz develoepr olaraq butun xetalari onceden dushune bilmerik
+    *
+    * Meselen
+    *
+    * String title = null;
+    * System.out.println(title.length());
+    *
+    * Burda NullPointerException yarancaq
+    *
+    *
+    * StackTrace nedir?
+    *
+    * java.lang.NullPointerException
+    at TicketService.createTicket(TicketService.java:35)
+    at TicketController.createTicket(TicketController.java:48)
+    *
+    *
+    * buna biz stack trace deyirik
+    *
+    *
+    * Bu bize gosterirki hansi exceptionlar yaranib
+    * hansi class da yaranib
+    * hansi metodda yaranib
+    *
+    * Bu melumatlar bizim uchundu user e gonderilmemelidir.
+    *
+    * Logging nedir bes?
+    *
+    * Logging adindan da belli oldugu kimi programda bash veren hadiseleri qeyd etmek
+    * uchundur,
+    *
+    * onceden biz yazanda System.out.println("Something went wrong")
+    *
+    *
+    * Spring de biz ustunluyumuz olaraq Loggerden istifade ede bilerik
+    *
+    * log.error("Unexpected server error", exception);
+    *
+    *
+    * | Logging səviyyəsi | Məqsədi |
+    | TRACE | Çox detallı izləmə |
+    | DEBUG | Proqramın analiz edilməsi |
+    | INFO | Normal hadisələr |
+    | WARN | Xəbərdarlıq |
+    | ERROR | Xətalar |*/
+
+
+    /*Biz program daxilinde bash veren gozlenilmez xetalari qeyd etmek uchun
+    * Logger istifade edirik
+    *
+    * LoggerFactory vasitesile GlobalExceptionHandler classi uchun Logger elde edirik
+    * static oldugu uchun ise sonradan bashqa Logger obyektine yonlendire bilmerik*/
+
+    private static final Logger log =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /*Sual yarana bilerki biz artiq bir neche exception handler yazmishiqsa neye gore elave oalraq
+    * Exception.class istifade edirik?
+    *
+    * Biz program daxilinde bash vere bilecek butun xetalari evvel bilmirik
+    *
+    * Ona gore daha konkret handler terefinden qarshilanmayan exceptionlari
+    * burda idare edirik*/
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpectedException(
+            Exception exception
+    )
+    {
+        /*Spring in ozunun HTTP statusu olan xetalarini sehvlikle 500 statusunu
+        * chevirmemek uchun ErrorResponse olub olmadigini yoxlayiriq
+        *
+        * Meselen POST /ticket/abc sorgusu zamani yaranan 405 statusunu qoruyuruq*/
+
+        if(exception instanceof ErrorResponse error){
+            return new ResponseEntity<>(
+                    error.getBody(),
+                    error.getHeaders(),
+                    error.getStatusCode()
+            );
+        }
+        /*Xetanin etrafli melumatlarini ve stack trace i server terefinde qeyd edirik ki,
+        * developer problemin sebebini arashdira bilsin*/
+
+        log.error("Unexpected server error", exception);
+
+        //500 status kodu ile ProblemDetail yaradiriq
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,"An expected error occured"
+        );
+
+        /*Client e daxili exception mesajini ve stack trace melumatlarini gondermirik*
+         */
+
+        return ResponseEntity.internalServerError().body(problem);
+    }
+
+    /*Niye instanceof ErrorResponse yazdiq?
+    *
+    * Biz evvelceden bele yazmishdiq
+    *
+    * POST /tickets/abc
+    *
+    *
+    * Eger sadece exceptionlari tutub 500 qaytarsaydiq hemin 405 xetasinida sehven 500 e
+    * chevire bilerdik
+    *
+    * Ona gore yoxlayiriq
+    * if (exception instanceof ErrorResponse error)
+    * Bu yuxardaki yazdigimiz exception un Springin ErrorResponse istifade edib etmeidyini yoxlayir
+    *
+    *
+    * NOTE: BU HISSEYE YENE QAYIDACAM!*/
+
 
 
 
