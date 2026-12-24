@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 /*Sual yarana bilerki, biz neye gore ayrica GlobalExceptionHandler classi yaradiriq.
 *
@@ -209,6 +210,52 @@ public class GlobalExceptionHandler{
 
 
     }
+
+    /*Sual yarana bilerki biz artig validation uchun exception handler yazmishiqsa neye
+    * gore elave olaraq exception bu exception handleri yaziriq?
+    *
+    *
+    *
+    * Bildiyimiz kimi TicketPriority enum daxilinde LOW, MEDIUM, HIGH olaraq deyerleri var
+    *
+    * Eger user URGENT gondererse Jackson bu deyeri TicketPriority enuma una chevire
+    * bilmeyecek
+    *
+    * Bu zaman hele validation merhelesine chatmadan HttpMessageNotReadableException yarancaq*/
+
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+            public ProblemDetail handleInvalidRequestBody()
+    {
+        //400 Bad request statusu ile obyekt yaradiriq.
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+
+        //Xetanin bashligini teyin edirik
+        problem.setTitle("Invalid Request Body");
+
+        /*User Spring ve Jacksnonun texniki mesajlarini gostermemek uchun
+        * ozumuz umumi xeta mesaji yaziriq.*/
+
+        problem.setDetail(
+                "Invalid JSON format or unsupported field value"
+        );
+
+        return problem;
+    }
+
+    /*Sual yarana bilerki biz neye bu defe metodun parametrin yazmadiq
+    *
+    * Sebeb bundan ibaretdirki
+    *
+    * evvel biz yazanda public ProblemDetail handleTicketNotFound(TicketNotFoundException exception)
+    * chunki metod daxilinde exception obyektinden istifade edirikdik
+    *
+    * exception.getMessage()
+    *
+    * Amma burda ise xeta mesajini ozumuz yaziriq.*/
+
+
+
 
 
 
