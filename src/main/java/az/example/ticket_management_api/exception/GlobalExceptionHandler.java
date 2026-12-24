@@ -4,8 +4,12 @@ package az.example.ticket_management_api.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.FieldError;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /*Sual yarana bilerki, biz neye gore ayrica GlobalExceptionHandler classi yaradiriq.
 *
@@ -126,5 +130,86 @@ public class GlobalExceptionHandler{
 //
 //    // Hazir ProblemDetail obyektini qaytaririq.
 //    return problem;
+
+
+/*Bize bellidir ki DTO daxilinde @NotBlank @NotNull ve @Size annotationlarindan istifade etmishik
+*
+* Eger user bu qaydalaya uygun olmayan melumat gondererse Spring validation zamani
+* MethodArgumentNotValidException yaradir.
+*
+* Biz ise bu exceptionu tutaraq istifadechiye hansi fieldde ne sehv oldugunu gostermek
+* isteyirik
+* */
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationException(
+            MethodArgumentNotValidException exception
+    )
+    {
+        // 400 status kodu ile ProblemDetail yaradiriq.
+        ProblemDetail problem = ProblemDetail.forStatus(
+                HttpStatus.BAD_REQUEST
+        );
+
+        problem.setTitle("Validation Failed");
+
+        problem.setDetail("One or more fields are invalid");
+
+
+        /*Eyni zamanda bir neche field sehv ola biler. Meselen hem title bosh
+        * ola biler hemde priorrity null ola biler
+        *
+        *Ona gore butun xetalari saxlamaq uchun Map yaradiriq
+        *
+        * Bizde her fieldin adini key olaraq, xeta mesajini ise value olaraq
+        * saxlayiriq.*/
+
+
+        Map<String, String> errors = new LinkedHashMap<>();
+
+        /*getBindingResult() validation neticlerini elde etmek uchun istifade olunmur
+        *
+        * getFieldErrors() ise yanliz fieldlerle elaqeli olan xetalarin siyahisini qyatarir*/
+
+        List<FieldError> fieldErrors = exception.getBindingResult().getFieldErrors();
+
+        /*Kohne projectde Ticket obyektlerini for dovru vasitesi ile tapirdiq.
+        *
+        * Indi ise eyni qaydada FieldError obyektlerini gezib tapacayiq*/
+
+        for (FieldError error : fieldErrors){
+
+            //Sehv olan fieldin adini gotuturuk
+            String field = error.getField();
+
+
+            //DTO daxilinde yazdigimiz xeta mesajini gotururuk
+            String message = error.getDefaultMessage();
+
+            //Eger mesaj yoxdursa ozumuz mesaj teyin edirik
+
+            if (message == null){
+                message = "Invalid value";
+            }
+            /*Fieldin adini ve xeta mesajini Mape elave edirik
+            *
+            * putIfAbsent istifade edirik ki eyni field uchun bir neche xeta yaranarsa
+            * ilk yazilan mesaj deyishmesin*/
+
+            errors.putIfAbsent(field, message);
+
+        }
+
+        /*ProblemDetail daxilinde errors adli elave field
+        * yaradiriq ve hazirladigimiz Map-i ora elave edirik*/
+
+        problem.setProperty("errors",errors);
+
+        return problem;
+
+
+    }
+
+
 
 }
