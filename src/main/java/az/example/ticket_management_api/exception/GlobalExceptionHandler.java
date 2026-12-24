@@ -53,4 +53,78 @@ public class GlobalExceptionHandler{
 
     }
 
+    /*Sual yarana bilerki biz neye gore burda 400 ve 422 yerine 409 conflixr istifade edirik?
+    * Bildiyimiz kimi bizim ticketlerin status kechidleri mueyyen biznes qaydalarina esaslanir
+    *
+    * Meselen OPEN olan ticketi bir basha CLOSED veziyyetine kechire bilmerik
+    *
+    * Userin gonderdiyi JSON duzgundur ve closed bizim enum da var. Amma ticketin veziyyetine
+    * bu emeliyyata icaze vermir.
+    *
+    * Eger hemin ticket in IN_PROGRESS veziyyetinde olsaydi eyni sorgu ugurla icra alinacaqdi.
+    *
+    * Buna gore problemin ticketin hazirki veziyyeti ile elaqali oldugunu nezere alaraq
+    * 409 Conflict istifade edirik*/
+
+
+    @ExceptionHandler(InvalidTicketStatusTransitionException.class)
+    public ProblemDetail handleInvalidTicketStatusTransition(
+            InvalidTicketStatusTransitionException exception
+    )
+    {
+        /*HttpStatus.Conflict vasitesi ile 409 status kodunu teyin edirik.
+        *
+        * exception.getMessage() ise istifadechiye hansi statusdan hansi status kechidin
+        * mumkun olmadigin deyirik*/
+
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, exception.getMessage()
+        );
+    }
+
+    /*Bele bir sual yanara bilerki, bes biz neye gore bir basha IllegalStateException atmadiq
+    *
+    * @ExceptionHandler(IllegalStateException.class)
+    *
+    * Bele yazdigmiz halda gelecekde programda bele br problem yashansa o zaman IllegalStateException
+    * yarana biler ve sehven 409 qaytara bilerik
+    *
+    *
+    * Ona gore konkret exception yaziriq.*/
+
+
+ /*Men burda problemDetail ile tanish oldum burda gorurem kii biz isteyimiz shekilde framework
+ * vasitesi ile problemDetail daxilinde olan fieldleri qeyd ede bilerik bu hamisi ucuhn vacib deil
+ * yazmagimiza sadece olaraq belede yazmaq olardi
+ *
+ *
+ * /*
+  * Yeni ProblemDetail obyekti yaradiriq ve
+  * HTTP status kodunu 404 olaraq teyin edirik.
+  */
+// ProblemDetail problem = ProblemDetail.forStatus(
+//         HttpStatus.NOT_FOUND
+// );
+
+//    // Xetanin novunu mueyyen eden URI teyin edirik.
+//    problem.setType(URI.create("/errors/ticket-not-found"));
+//
+//    // Xetanin umumi bashligini yaziriq.
+//    problem.setTitle("Ticket Not Found");
+//
+//    // Exception daxilinde olan etrafli mesaji gotururuk.
+//    problem.setDetail(exception.getMessage());
+//
+//    /*
+//     * Istifadechinin hansi URL-e sorgu gonderdiyini
+//     * avtomatik olaraq elde edirik.
+//     */
+//    problem.setInstance(URI.create(request.getRequestURI()));
+//
+//    // Elave olaraq ozumuzun mueyyen etdiyi field yarada bilirik.
+//    problem.setProperty("errorCode", "TICKET_NOT_FOUND");
+//
+//    // Hazir ProblemDetail obyektini qaytaririq.
+//    return problem;
+
 }
