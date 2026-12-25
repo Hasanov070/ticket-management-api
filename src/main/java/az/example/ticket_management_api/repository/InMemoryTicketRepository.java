@@ -8,13 +8,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
+/*Spring e bildirir ki, bu class melumatlarin saxlanilmasi ve elde edilmesi uchun nezerde tutulub
+* @Reposiotry ozu @Component annotation nun xususi formasidir.
+* Spring Component Scan zamani bu classi tapir ve bean kimi qeydiyyata alir
+*
+* @Repositorni silsek ne olar Service daxilinde olan constructor varsa
+* Spring TicketRepository implemantationu tapa bilmeyecek tedbiq bashladiqda dependency xetasi alacaq.*/
 @Repository
 public class InMemoryTicketRepository implements TicketRepository {
     // LinkedHashMap biletleri elave etdiyimiz sirada qaytarir.
+    /*Niye final Map daxilinde deyishilik ede bilirik?
+    * final burada reference in deyishdirilmesin qarshisini alir
+    * obyetkin daxilinde ki melumatlari deyishdire bilerik*/
+
     private final Map<Long, Ticket> tickets = new LinkedHashMap<>();
     private long sequence = 0;
 
+//    @Override compiler bildirirki, bu metod interface parent classda mueyyen edilmish metodu implement edir.
     @Override
     public synchronized long nextId() {
         // Sual yarana bilerki neye gore ticket.size() + 1 istifade etmedik
@@ -31,6 +41,10 @@ public class InMemoryTicketRepository implements TicketRepository {
 
     @Override
     public synchronized void save(Ticket ticket) {
+
+        /*put() nece ishleyir? Key movcud deilse yeni melumat elave edilir
+        * Key movcuddursa evvelki valueni evez edir
+        * Key movcud deyilse yeni melumat elave edir.*/
         tickets.put(ticket.getId(), ticket);
     }
 
@@ -43,6 +57,8 @@ public class InMemoryTicketRepository implements TicketRepository {
     @Override
     public synchronized List<Ticket> findAll() {
         // Siyahi yenidir, amma ichindeki Ticket referanslari eynidir (shallow copy)
+        // Biz burda yeni Ticket obyektleri yaratmiriq iki ferqli collection eyni ticket obyektlerine
+        // reference saxlayir.
         return new ArrayList<>(tickets.values());
     }
 
@@ -51,4 +67,13 @@ public class InMemoryTicketRepository implements TicketRepository {
         // Map-de null saxlamadigimiz uchun null netice ID-nin tapilmadigini gosterir.
         return tickets.remove(id) != null;
     }
+
+    /*Uzun formada olsa
+    * Ticket removedTicket = tickets.remove(id);
+
+    if (removedTicket != null) {
+    return true;
+    }
+
+    return false;*/
 }

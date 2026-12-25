@@ -5,9 +5,11 @@ import az.example.ticket_management_api.enums.TicketStatus;
 import az.example.ticket_management_api.exception.InvalidTicketStatusTransitionException;
 
 import java.time.LocalDateTime;
-
+//Neye gore public final class yazmishiq?
+//public - difer packagelardan istifade ede biler
+// final - bashqa bu classdan inheritance ala bilmez
 public final class Ticket {
-
+// fieldler private dirki kenardan deyishdirilmeyin istemirik
     private final Long id;
     private final LocalDateTime createdAt;
 
@@ -46,6 +48,9 @@ public final class Ticket {
 * createdAt
 * status
 * */
+    /*Bir sual yarana bilerki neye gore biz constructor daxilinde updateTicket
+    * chunki yeni ticket yaradanda da da yenileyende de eyni qaydalar tetbiq olunur
+    * Bununla birlikde eyni validation kodunu iki defe yazmiriq.*/
     public void updateTicket(
             String title,
             String description,
