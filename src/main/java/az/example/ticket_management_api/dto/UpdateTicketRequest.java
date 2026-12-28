@@ -26,7 +26,9 @@ public record UpdateTicketRequest (
         * Eks halda user duzgun melumatlar tikcer yaradib sonradan ticketin
         * valuesin deyishe meselen null ede biler.*/
         @NotBlank(message = "Title is required")
-        @Size(max = 120, message = "Title cannot exceed 120 characters")
+        @Size(
+                max = Ticket.MAX_TITLE_LENGTH,
+                message = "Title cannot exceed {max} characters")
         String title,
 
         /*CreateTicket oldugu kimi bizde description bosh ola bileceyinden

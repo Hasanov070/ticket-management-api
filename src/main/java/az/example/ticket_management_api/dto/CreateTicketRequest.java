@@ -1,5 +1,6 @@
 package az.example.ticket_management_api.dto;
 
+import az.example.ticket_management_api.entity.Ticket;
 import az.example.ticket_management_api.enums.TicketPriority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,7 +31,7 @@ public record CreateTicketRequest(
         * @Size vasitesi ile title uzunlugu maksimum 120 simvol olaraq mueyyen edilib.*/
         @NotBlank(message = "Title is required")
         @Size(
-                max = 120,
+                max = Ticket.MAX_TITLE_LENGTH,
                 message = "Title cannot exceed {max} characters")
 
         /*
