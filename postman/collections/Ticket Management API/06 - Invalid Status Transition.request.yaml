@@ -1,0 +1,37 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/{{ticketId}}/status"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "status": "CLOSED"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Icaze verilmeyen status kechidi uchun
+      // 409 Conflict gozleyirik.
+      pm.test("Status code is 409 Conflict", function () {
+          pm.response.to.have.status(409);
+      });
+
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 409", function () {
+          pm.expect(response.status).to.eql(409);
+      });
+
+      // Xetanin bashligini yoxlayiriq.
+      pm.test("Error title is Conflict", function () {
+          pm.expect(response.title).to.eql("Conflict");
+      });
+
+      // Xeta mesajinin duzgunluyunu yoxlayiriq.
+      pm.test("Invalid transition message is correct", function () {
+          pm.expect(response.detail)
+              .to.eql("Cannot change ticket status from OPEN to CLOSED");
+      });
+    language: text/javascript
+order: 6000

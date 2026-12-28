@@ -2,6 +2,7 @@
 workspace:
   id: 2603aa36-2ce8-433c-8fed-8d3865883f51
 
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:

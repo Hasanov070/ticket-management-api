@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/{{ticketId}}"
+method: DELETE
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      // Ticket ugurla silindikde 204 gozleyirik.
+      pm.test("Status code is 204 No Content", function () {
+          pm.response.to.have.status(204);
+      });
+
+      // 204 cavabinda body bosh olmalidir.
+      pm.test("Response body is empty", function () {
+          pm.expect(pm.response.text()).to.eql("");
+      });
+    language: text/javascript
+order: 15000

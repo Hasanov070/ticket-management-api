@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/{{ticketId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      // Status kodunun 200 oldugunu yoxlayiriq.
+      pm.test("Status code is 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      // JSON cavabini JavaScript obyektine cheviririk.
+      const response = pm.response.json();
+
+      // Evvel yaratdigimiz ticketin ID-sini gotururuk.
+      const ticketId = Number(
+          pm.collectionVariables.get("ticketId")
+      );
+
+      // Gelen ticketin ID-si ile yaratdigimiz
+      // ticketin ID-sini muqayise edirik.
+      pm.test("Ticket ID is correct", function () {
+          pm.expect(response.id).to.eql(ticketId);
+      });
+
+      // Title deyerini yoxlayiriq.
+      pm.test("Ticket title is correct", function () {
+          pm.expect(response.title).to.eql("Internet Problem");
+      });
+
+      // Priority deyerini yoxlayiriq.
+      pm.test("Ticket priority is HIGH", function () {
+          pm.expect(response.priority).to.eql("HIGH");
+      });
+
+      // Ticketin statusunu yoxlayiriq.
+      pm.test("Ticket status is OPEN", function () {
+          pm.expect(response.status).to.eql("OPEN");
+      });
+    language: text/javascript
+order: 3000

@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/abc"
+method: GET
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      // ID Long tipine chevrile bilmediyi uchun 400 gozleyirik.
+      pm.test("Status code is 400 Bad Request", function () {
+          pm.response.to.have.status(400);
+      });
+
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 400", function () {
+          pm.expect(response.status).to.eql(400);
+      });
+
+      // Duzgun exception handler-in ishlediyini yoxlayiriq.
+      pm.test("Error title is Invalid Request Parameter", function () {
+          pm.expect(response.title).to.eql("Invalid Request Parameter");
+      });
+
+      // Sehv parametrin id oldugunu yoxlayiriq.
+      pm.test("Invalid ID message is correct", function () {
+          pm.expect(response.detail).to.eql(
+              "Invalid value for parameter 'id'"
+          );
+      });
+    language: text/javascript
+order: 12000

@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets?priority=URGENT"
+method: GET
+queryParams:
+  priority: URGENT
+scripts:
+  - type: afterResponse
+    code: |-
+      // Yanlish priority gonderdiyimiz uchun 400 gozleyirik.
+      pm.test("Status code is 400 Bad Request", function () {
+          pm.response.to.have.status(400);
+      });
+
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 400", function () {
+          pm.expect(response.status).to.eql(400);
+      });
+
+      // Exception handler-in bashligini yoxlayiriq.
+      pm.test("Error title is Invalid Request Parameter", function () {
+          pm.expect(response.title).to.eql("Invalid Request Parameter");
+      });
+
+      // Sehv parametrin priority oldugunu yoxlayiriq.
+      pm.test("Invalid priority message is correct", function () {
+          pm.expect(response.detail).to.eql(
+              "Invalid value for parameter 'priority'"
+          );
+      });
+    language: text/javascript
+order: 13000

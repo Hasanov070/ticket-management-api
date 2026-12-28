@@ -1,0 +1,39 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/999999"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "title": "Network Problem",
+        "description": "Cable is damaged",
+        "priority": "HIGH"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Movcud olmayan ticket uchun 404 gozleyirik.
+      pm.test("Status code is 404 Not Found", function () {
+          pm.response.to.have.status(404);
+      });
+
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 404", function () {
+          pm.expect(response.status).to.eql(404);
+      });
+
+      // Xetanin bashligini yoxlayiriq.
+      pm.test("Error title is Not Found", function () {
+          pm.expect(response.title).to.eql("Not Found");
+      });
+
+      // Tapilmayan ticketin ID-sini yoxlayiriq.
+      pm.test("Ticket not found message is correct", function () {
+          pm.expect(response.detail).to.eql(
+              "Ticket with ID 999999 not found"
+          );
+      });
+    language: text/javascript
+order: 14000

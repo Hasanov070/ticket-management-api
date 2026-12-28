@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      // Status kodunun 200 oldugunu yoxlayiriq.
+      pm.test("Status code is 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      // Cavabi JavaScript obyektine cheviririk.
+      const response = pm.response.json();
+
+      // Gelen melumatin array oldugunu yoxlayiriq.
+      pm.test("Response is an array", function () {
+          pm.expect(response).to.be.an("array");
+      });
+
+      // Evvel yaratdigimiz ticketin siyahida
+      // olub olmadigini yoxlayiriq.
+      pm.test("Created ticket exists in list", function () {
+
+          const ticketId = Number(
+              pm.collectionVariables.get("ticketId")
+          );
+
+          const found = response.some(
+              ticket => ticket.id === ticketId
+          );
+
+          pm.expect(found).to.be.true;
+      });
+    language: text/javascript
+order: 2000

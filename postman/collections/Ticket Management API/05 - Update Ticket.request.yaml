@@ -1,0 +1,52 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/{{ticketId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "title": "Network Problem",
+        "description": "Network cable is damaged",
+        "priority": "LOW"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Status kodunun 200 oldugunu yoxlayiriq.
+      pm.test("Status code is 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      const response = pm.response.json();
+
+      const ticketId = Number(
+          pm.collectionVariables.get("ticketId")
+      );
+
+      // Update zamani ID deyishmemelidir.
+      pm.test("Ticket ID remains unchanged", function () {
+          pm.expect(response.id).to.eql(ticketId);
+      });
+
+      // Title deyishibmi?
+      pm.test("Title updated successfully", function () {
+          pm.expect(response.title).to.eql("Network Problem");
+      });
+
+      // Description deyishibmi?
+      pm.test("Description updated successfully", function () {
+          pm.expect(response.description)
+              .to.eql("Network cable is damaged");
+      });
+
+      // Priority deyishibmi?
+      pm.test("Priority updated successfully", function () {
+          pm.expect(response.priority).to.eql("LOW");
+      });
+
+      // PUT zamani ticketin statusu deyishmemelidir.
+      pm.test("Ticket status remains OPEN", function () {
+          pm.expect(response.status).to.eql("OPEN");
+      });
+    language: text/javascript
+order: 5000

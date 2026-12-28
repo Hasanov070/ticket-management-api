@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/{{ticketId}}/status"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "status": "IN_PROGRESS"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Status kodunun 200 oldugunu yoxlayiriq.
+      pm.test("Status code is 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      // Serverden gelen JSON cavabini gotururuk.
+      const response = pm.response.json();
+
+      // Ticketin statusunun deyishdiyini yoxlayiriq.
+      pm.test("Ticket status is IN_PROGRESS", function () {
+          pm.expect(response.status).to.eql("IN_PROGRESS");
+      });
+
+      // Ticketin ID-sinin deyishmediyini yoxlayiriq.
+      pm.test("Ticket ID remains unchanged", function () {
+          const ticketId = Number(
+              pm.collectionVariables.get("ticketId")
+          );
+
+          pm.expect(response.id).to.eql(ticketId);
+      });
+    language: text/javascript
+order: 7000

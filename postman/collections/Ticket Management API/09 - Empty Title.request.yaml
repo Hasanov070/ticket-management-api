@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "   ",
+        "description": "Router problem",
+        "priority": "HIGH"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Validation xetasi uchun 400 gozleyirik.
+      pm.test("Status code is 400 Bad Request", function () {
+          pm.response.to.have.status(400);
+      });
+
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 400", function () {
+          pm.expect(response.status).to.eql(400);
+      });
+
+      // Validation handler-in ishlediyini yoxlayiriq.
+      pm.test("Error title is Validation Failed", function () {
+          pm.expect(response.title).to.eql("Validation Failed");
+      });
+
+      // Title uchun yazdigimiz validation mesajini yoxlayiriq.
+      pm.test("Title validation message is correct", function () {
+          pm.expect(response.errors.title)
+              .to.eql("Title is required");
+      });
+    language: text/javascript
+order: 9000

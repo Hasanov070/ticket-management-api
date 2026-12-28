@@ -1,0 +1,39 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "Internet Problem",
+        "description": "Router problem",
+        "priority": "URGENT"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Yanlish enum gonderdiyimiz uchun 400 gozleyirik.
+      pm.test("Status code is 400 Bad Request", function () {
+          pm.response.to.have.status(400);
+      });
+
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 400", function () {
+          pm.expect(response.status).to.eql(400);
+      });
+
+      // Duzgun exception handler-in ishlediyini yoxlayiriq.
+      pm.test("Error title is Invalid Request Body", function () {
+          pm.expect(response.title).to.eql("Invalid Request Body");
+      });
+
+      // Xeta mesajini yoxlayiriq.
+      pm.test("Invalid enum message is correct", function () {
+          pm.expect(response.detail).to.eql(
+              "Invalid JSON format or unsupported field value"
+          );
+      });
+    language: text/javascript
+order: 11000

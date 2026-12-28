@@ -1,0 +1,47 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets?status=OPEN&priority=HIGH"
+method: GET
+queryParams:
+  status: OPEN
+  priority: HIGH
+scripts:
+  - type: afterResponse
+    code: |-
+      // Status kodunun 200 oldugunu yoxlayiriq.
+      pm.test("Status code is 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      const response = pm.response.json();
+
+      // Cavabin array oldugunu yoxlayiriq.
+      pm.test("Response is an array", function () {
+          pm.expect(response).to.be.an("array");
+      });
+
+      // Yaratdigimiz ticketin neticede oldugunu yoxlayiriq.
+      pm.test("Created ticket exists in filtered results", function () {
+          const ticketId = Number(
+              pm.collectionVariables.get("ticketId")
+          );
+
+          pm.expect(response.some(
+              ticket => ticket.id === ticketId
+          )).to.be.true;
+      });
+
+      // Butun ticketlerin statusunu yoxlayiriq.
+      pm.test("All tickets have OPEN status", function () {
+          pm.expect(response.every(
+              ticket => ticket.status === "OPEN"
+          )).to.be.true;
+      });
+
+      // Butun ticketlerin priority deyerini yoxlayiriq.
+      pm.test("All tickets have HIGH priority", function () {
+          pm.expect(response.every(
+              ticket => ticket.priority === "HIGH"
+          )).to.be.true;
+      });
+    language: text/javascript
+order: 4000

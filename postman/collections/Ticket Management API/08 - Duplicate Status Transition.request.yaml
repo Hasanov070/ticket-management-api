@@ -1,0 +1,39 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets/{{ticketId}}/status"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "status": "IN_PROGRESS"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Eyni statusu tekrar gonderdiyimiz uchun
+      // 409 Conflict gozleyirik.
+      pm.test("Status code is 409 Conflict", function () {
+          pm.response.to.have.status(409);
+      });
+
+      // Serverden gelen xeta cavabini gotururuk.
+      const response = pm.response.json();
+
+      // ProblemDetail daxilindeki statusu yoxlayiriq.
+      pm.test("Error status is 409", function () {
+          pm.expect(response.status).to.eql(409);
+      });
+
+      // Xetanin bashligini yoxlayiriq.
+      pm.test("Error title is Conflict", function () {
+          pm.expect(response.title).to.eql("Conflict");
+      });
+
+      // Tekrarlanan status kechidinin redd edildiyini yoxlayiriq.
+      pm.test("Duplicate status transition is rejected", function () {
+          pm.expect(response.detail).to.eql(
+              "Cannot change ticket status from IN_PROGRESS to IN_PROGRESS"
+          );
+      });
+    language: text/javascript
+order: 8000
