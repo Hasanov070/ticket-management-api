@@ -388,7 +388,7 @@ public class GlobalExceptionHandler{
 
         //500 status kodu ile ProblemDetail yaradiriq
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR,"An expected error occured"
+                HttpStatus.INTERNAL_SERVER_ERROR,"An unexpected error occurred"
         );
 
         /*Client e daxili exception mesajini ve stack trace melumatlarini gondermirik*

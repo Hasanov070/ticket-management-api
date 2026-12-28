@@ -19,6 +19,8 @@ public final class Ticket {
     private TicketPriority priority;
     private TicketStatus status;
 
+    public static final int MAX_TITLE_LENGTH = 120;
+
     public Ticket(
             Long id,
             String title,
@@ -62,6 +64,11 @@ public final class Ticket {
             );
         }
 
+        if (title.length() > MAX_TITLE_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Title cannot exceed " + MAX_TITLE_LENGTH + " characters"
+            );
+        }
         if (priority == null) {
             throw new IllegalArgumentException(
                     "Priority is required"
@@ -100,4 +107,8 @@ public final class Ticket {
     public String getDescription() { return description; }
     public TicketPriority getPriority() { return priority; }
     public TicketStatus getStatus() { return status; }
+
+
+
+
 }

@@ -29,7 +29,9 @@ public record CreateTicketRequest(
         *
         * @Size vasitesi ile title uzunlugu maksimum 120 simvol olaraq mueyyen edilib.*/
         @NotBlank(message = "Title is required")
-        @Size(max = 120, message = "Title cannot exceed 120 characters")
+        @Size(
+                max = 120,
+                message = "Title cannot exceed {max} characters")
 
         /*
          * Sual yarana biler ki bizde artiq Ticket classi varsa
