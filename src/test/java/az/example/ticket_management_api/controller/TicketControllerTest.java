@@ -39,8 +39,9 @@ class TicketControllerTest {
     @Test
     // void olduguna gore hech bir deyer qaytarmir.
     void createTicketReturnsCreatedAndLocation(
-            /*Autowired Spring e deyirki, mene ticketService tipinde bir obyekt lazimdir
-            * ApplicationContext daxilinden uygun beani tap ve mene ver*/
+            /*Autowired spring e deyirki mene MockMvc
+            * tipinde bir obyekt lazimdir. ApplicationContext
+            * daxilinden uygun beani tap ve mene ver*/
             @Autowired MockMvc mockMvc) throws Exception {
 
         /*
