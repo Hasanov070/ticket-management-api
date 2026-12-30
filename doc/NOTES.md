@@ -347,6 +347,51 @@ Her testden evvel yeni repository yaradiram ki evvelki testin ticketleri qalmasi
 
 TicketServiceTest daxilinde 8 test var. Yaratma, sehv melumatlar, filterler, update, yeniden achma, sehv kechid, silinmish ID-nin tekrar verilmemesi ve paralel ticket yaradanda ID-lerin ferqli olmasini yoxlamisham. `contextLoads()` ise ayrica Spring context-in achilmasini yoxlayir. Hamisini `sh mvnw test` ile ishe sala bilerem.
 
+### TicketService-i test etmishdim, bes neye gore TicketController uchun de test yazdim?
+
+Tutaq ki men Controller-de sehv edib `ResponseEntity.ok(response)` yazmisham. Ticket yaranacaq? Beli. Service testlerim de kechecek. Bes Postman-da ne gorecem? 201 Created gozlediyim halda 200 OK alacam. Chunki HTTP cavabini Controller-de hazirlayiram.
+
+Bunu her defe Postman-i achmadan yoxlamaq uchun `TicketControllerTest` yazmisham.
+
+```java
+@WebMvcTest(TicketController.class)
+@Import({TicketService.class, InMemoryTicketRepository.class})
+```
+
+`@WebMvcTest` ile TicketController-i test etmek uchun Spring MVC muhiti hazirlanir. Sual yarana biler ki men artiq `@Service` ve `@Repository` yazmisham, bes burda neye gore `@Import` lazimdir?
+
+Bu testde Spring menim Service ve Repository classlarimi avtomatik yuklemir. TicketController-in constructor-u TicketService isteyir. TicketService-in constructor-u da TicketRepository isteyir. Ona gore oz yazdigim TicketService ve InMemoryTicketRepository-ni `@Import` ile test context-ine elave etmishem.
+
+### Bes @Autowired burda mene ne verir?
+
+```java
+@Test
+void createTicketReturnsCreatedAndLocation(
+        @Autowired MockMvc mockMvc) throws Exception {
+
+    mockMvc.perform(post("/tickets")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                    {
+                        "title": "Internet Problem",
+                        "priority": "HIGH"
+                    }
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(header().string("Location", "/tickets/1"))
+            .andExpect(jsonPath("$.id").value(1))
+            .andExpect(jsonPath("$.status").value("OPEN"));
+}
+```
+
+Men burda `new MockMvc(...)` yazmamisham. Spring test uchun MockMvc bean-ini hazirlayir. `@Autowired` vasitesile hemin bean test metodunun parametrine oturulur. Burda `MockMvc` tipdir, `mockMvc` ise menim verdiyim addir.
+
+Postman-da POST sechib /tickets yazirdim, Body hissesinde JSON sechib melumatlari daxil edirdim, sonra Send duymesine basirdim. Burda `post("/tickets")` ile method ve unvani sechirem. `contentType()` ile formati bildirirem, `content()` ile melumatin ozunu verirem. `perform()` ise hemin sorgunu Spring MVC daxilinde icra edir.
+
+`andExpect()` ile Postman-da Post-response hissesinde etdiyim yoxlamalari apariram. Burda iki dene status var. `status().isCreated()` HTTP cavabinin 201 oldugunu yoxlayir. `jsonPath("$.status")` ise response body daxilinde ticketin statusunu tapir. Yeni ticket yarananda hemin deyer OPEN olmalidir.
+
+Bes Postman-da ID 13 olmushdu, burda neye gore 1 yazmisham? Bu testin oz repository-si var. Teste bashlayanda repository boshdur ve ilk ticketin ID-si 1 olur. Ona gore Location header-inde de `/tickets/1` gozleyirem. Eyni repository ile bashqa test evvelden ticket yaratsa bu ferziyyem sehv ola biler.
+
 ### Post-response ne uchun lazimdir?
 
 Pre-request sorgu getmemishden evvel, Post-response ise serverden cavab geldikden sonra ishleyir. Men POST uchun 200 gozlesem amma server 201 qaytarsa ticket yaranacaq, test ise FAIL olacaq. Testin ugursuz olmasi serverde yaradilan ticketi silmir.

@@ -21,7 +21,7 @@ Mac ve Linux-da lahiyenin esas qovlugunda bu emri ishe saliram.
 sh mvnw spring-boot:run
 ```
 
-Windows PowerShell-de ise `.\\mvnw.cmd spring-boot:run` istifade ede bilerem.
+Windows PowerShell-de ise `.\mvnw.cmd spring-boot:run` istifade ede bilerem.
 
 Tetbiq ishe dushenden sonra bashqa terminalda ilk sorgunu gonderirem.
 
@@ -168,7 +168,19 @@ Constructor injection, bean-lerin yaranma ardicilligi, synchronized, DTO ve vali
 sh mvnw test
 ```
 
-Windows PowerShell-de `.\\mvnw.cmd test` yaziram. TicketServiceTest daxilinde her test uchun yeni InMemoryTicketRepository yaradiram. Service testleri uchun Spring-i ishe salmaga ehtiyac yoxdur. Ayrica contextLoads testi Spring context-in achilmasini yoxlayir.
+Windows PowerShell-de `.\mvnw.cmd test` yaziram. Bu emrle 10 test ishe dushur.
+
+| Test | Say | Neyi yoxlayiram? |
+|---|---:|---|
+| `TicketServiceTest` | 8 | Her test uchun yeni repository yaradib biznes qaydalarini Spring olmadan yoxlayiram. |
+| `TicketControllerTest` | 1 | MockMvc ile `POST /tickets` gonderib 201 Created, Location header-i, ID ve OPEN statusunu yoxlayiram. |
+| `contextLoads()` | 1 | Spring context-in problemsiz achildigini yoxlayiram. |
+
+Yalniz Controller testini ishe salmaq istesem bu emri yaziram. Bunun uchun tetbiqi ayrica run etmeye ehtiyac yoxdur.
+
+```bash
+sh mvnw -Dtest=TicketControllerTest test
+```
 
 ### Postman Collection
 
